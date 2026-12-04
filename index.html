@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0f14">
+<title>Casablanca Portfolio</title>
+<style>
+:root{
+  --bg:#0b0f14; --panel:#121821; --panel2:#18202b; --line:#232d3b;
+  --text:#e8edf4; --muted:#8a97a8; --accent:#4c8dff;
+  --gain:#2fcf84; --loss:#ff5d6c; --warn:#e8b54a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.wrap{max-width:960px;margin:0 auto;padding:16px 12px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+h1{font-size:17px;font-weight:650}
+.sub{color:var(--muted);font-size:12px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;white-space:nowrap}
+button.primary{background:var(--accent);border-color:var(--accent);color:#06101f}
+button.danger{color:var(--loss);background:transparent}
+button.danger.armed{background:var(--loss);border-color:var(--loss);color:#1b0508}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.notice{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.summary{padding:18px 16px;margin-bottom:14px}
+.label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.09em}
+.big{font-size:clamp(30px,9.5vw,46px);font-weight:700;letter-spacing:-.02em;line-height:1.15;overflow-wrap:anywhere}
+.cur{font-size:.38em;color:var(--muted);font-weight:600;margin-left:6px;letter-spacing:.04em}
+.stats{display:flex;flex-wrap:wrap;gap:14px 28px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.stat b{display:block;font-size:19px;font-weight:650}
+.note{color:var(--warn);font-size:12px;margin-top:10px}
+.gain{color:var(--gain)} .loss{color:var(--loss)} .flat{color:var(--muted)}
+
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:12px 12px 8px}
+h2{font-size:14px;font-weight:650}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{text-align:right;padding:12px 6px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px;vertical-align:middle}
+th:first-child,td:first-child{text-align:left;padding-left:12px}
+th:last-child,td:last-child{padding-right:12px}
+tbody tr{cursor:pointer}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:active{background:var(--panel2)}
+@media (hover:hover){tbody tr:hover{background:var(--panel2)}}
+.ticker{border:0;background:none;padding:0;min-height:0;font-size:15px;font-weight:700;color:var(--accent);border-radius:4px}
+.second{display:block;color:var(--muted);font-size:11px;font-weight:400}
+td .second.gain{color:var(--gain)} td .second.loss{color:var(--loss)}
+.wide{display:none}
+.empty{padding:32px 16px;text-align:center;color:var(--muted)}
+@media (min-width:720px){
+  .wrap{padding:28px 20px 48px}
+  .summary{padding:24px}
+  .wide{display:table-cell}
+  .second{display:none}
+  th{font-size:11px;padding:10px}
+  td{font-size:15px;padding:14px 10px}
+  th:first-child,td:first-child{padding-left:18px}
+  th:last-child,td:last-child{padding-right:18px}
+}
+
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(420px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;margin:auto}
+dialog::backdrop{background:rgba(3,6,10,.75)}
+dialog h2{font-size:18px;margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+input{width:100%;min-height:46px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);font:inherit;font-size:17px;padding:0 12px}
+input[readonly]{color:var(--muted)}
+input[aria-invalid="true"]{border-color:var(--loss)}
+.error{color:var(--loss);font-size:12px;margin-top:4px;min-height:0}
+.actions{display:flex;gap:8px;margin-top:16px}
+.actions button{flex:1}
+.remove{width:100%;margin-top:10px}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Casablanca Portfolio</h1>
+      <div class="sub">Casablanca Stock Exchange, amounts in MAD</div>
+    </div>
+    <button type="button" class="primary" id="addBtn">Add stock</button>
+  </header>
+
+  <noscript><div class="notice">JavaScript is required. Open this file in a web browser.</div></noscript>
+  <div class="notice" id="notice" role="alert" hidden></div>
+
+  <section class="card summary" aria-live="polite">
+    <div class="label">Total value</div>
+    <div class="big" id="totalValue"></div>
+    <div class="stats">
+      <div class="stat"><span class="label">Total gain / loss</span><b id="totalGain"></b></div>
+      <div class="stat"><span class="label">Return</span><b id="totalPct"></b></div>
+      <div class="stat"><span class="label">Invested</span><b id="totalCost"></b></div>
+    </div>
+    <div class="note" id="note" hidden></div>
+  </section>
+
+  <section class="card">
+    <div class="head">
+      <h2>Holdings</h2>
+      <span class="sub">Tap a stock to edit</span>
+    </div>
+    <div class="scroll">
+      <table id="table">
+        <thead>
+          <tr>
+            <th scope="col">Stock</th>
+            <th scope="col" class="wide">Shares</th>
+            <th scope="col" class="wide">Buy price</th>
+            <th scope="col">Current</th>
+            <th scope="col">Value</th>
+            <th scope="col">Gain / loss</th>
+            <th scope="col" class="wide">Gain %</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden>No stocks yet. Use "Add stock" to start.</div>
+  </section>
+</div>
+
+<dialog id="dialog" aria-labelledby="dialogTitle">
+  <form id="form" novalidate autocomplete="off">
+    <h2 id="dialogTitle"></h2>
+    <div class="field">
+      <label for="ticker">Ticker</label>
+      <input id="ticker" maxlength="10" autocapitalize="characters" spellcheck="false">
+      <div class="error" id="tickerError"></div>
+    </div>
+    <div class="field" id="currentField">
+      <label for="current">Current price per share (MAD)</label>
+      <input id="current" inputmode="decimal">
+      <div class="error" id="currentError"></div>
+    </div>
+    <div class="field">
+      <label for="shares">Number of shares</label>
+      <input id="shares" inputmode="numeric">
+      <div class="error" id="sharesError"></div>
+    </div>
+    <div class="field">
+      <label for="buy">Buy price per share (MAD)</label>
+      <input id="buy" inputmode="decimal">
+      <div class="error" id="buyError"></div>
+    </div>
+    <div class="actions">
+      <button type="button" id="cancel">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+    <button type="button" class="danger remove" id="remove">Remove stock</button>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "casablanca-portfolio-v1";
+  var MAX_SHARES = 10000000;
+  var MAX_PRICE = 1000000;
+
+  function $(id) { return document.getElementById(id); }
+
+  function examples() {
+    return ["IAM", "ATW", "BCP"].map(function (t) {
+      return { ticker: t, shares: 0, buy: 0, current: 0 };
+    });
+  }
+
+  var NAMES = {
+    IAM: "Maroc Telecom",
+    ATW: "Attijariwafa Bank",
+    BCP: "Banque Centrale Populaire"
+  };
+
+  function notify(message) {
+    $("notice").textContent = message;
+    $("notice").hidden = false;
+  }
+
+  /* ---------- storage ---------- */
+
+  function validStock(s) {
+    return s && typeof s.ticker === "string" && /^[A-Z0-9.\-]{1,10}$/.test(s.ticker) &&
+      Number.isInteger(s.shares) && s.shares >= 0 && s.shares <= MAX_SHARES &&
+      [s.buy, s.current].every(function (p) {
+        return typeof p === "number" && p >= 0 && p <= MAX_PRICE;
+      });
+  }
+
+  function load() {
+    var raw = null;
+    try {
+      raw = localStorage.getItem(KEY);
+    } catch (e) {
+      notify("This browser is blocking storage. Changes will be lost when the page is closed.");
+      return examples();
+    }
+    if (raw === null) return examples();
+    try {
+      var data = JSON.parse(raw);
+      if (!Array.isArray(data)) throw new Error("not a list");
+      var good = data.filter(validStock);
+      if (good.length !== data.length) backup(raw);
+      return good;
+    } catch (e) {
+      backup(raw);
+      return examples();
+    }
+  }
+
+  function backup(raw) {
+    try { localStorage.setItem(KEY + "-backup", raw); } catch (e) {}
+    notify("Some saved data could not be read. A copy of it was kept in this browser.");
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(stocks));
+    } catch (e) {
+      notify("Could not save. Changes will be lost when the page is closed.");
+    }
+  }
+
+  /* ---------- numbers ---------- */
+
+  // Accepts 105.50, 105,50 and 1 250,75. At most two decimals.
+  function parsePrice(text) {
+    var s = String(text).replace(/\s/g, "");
+    if (s === "") return 0;
+    if (!/^(\d+([.,]\d{0,2})?|[.,]\d{1,2})$/.test(s)) return null;
+    var n = Number(s.replace(",", "."));
+    return n <= MAX_PRICE ? n : null;
+  }
+
+  function parseShares(text) {
+    var s = String(text).replace(/\s/g, "");
+    if (s === "") return 0;
+    if (!/^\d+$/.test(s)) return null;
+    var n = Number(s);
+    return n <= MAX_SHARES ? n : null;
+  }
+
+  function money(n) {
+    return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function signed(n) { return (n > 0 ? "+" : "") + money(n); }
+  function tone(n) { return n > 0 ? "gain" : n < 0 ? "loss" : "flat"; }
+  function cents(price) { return Math.round(price * 100); }
+
+  // A price of 0 means "not entered yet", so no false -100% is ever shown.
+  function figures(s) {
+    var value = s.current > 0 ? cents(s.current) * s.shares / 100 : null;
+    var gain = null, pct = null, cost = null;
+    if (s.shares > 0 && s.buy > 0 && s.current > 0) {
+      cost = cents(s.buy) * s.shares / 100;
+      gain = (cents(s.current) - cents(s.buy)) * s.shares / 100;
+      pct = (cents(s.current) - cents(s.buy)) / cents(s.buy) * 100;
+    }
+    return { value: value, gain: gain, pct: pct, cost: cost };
+  }
+
+  function pctText(p) {
+    return p === null ? "\u2014" : (p > 0 ? "+" : "") + money(p) + "%";
+  }
+
+  /* ---------- rendering ---------- */
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function cell(main, mainClass, second, secondClass, wide) {
+    var td = el("td", wide ? "wide" : "");
+    td.appendChild(el("span", mainClass, main));
+    if (second !== undefined) td.appendChild(el("span", "second " + (secondClass || ""), second));
+    return td;
+  }
+
+  function render() {
+    var list = stocks.map(function (s) { return { s: s, f: figures(s) }; });
+
+    // Biggest gain first, biggest loss last; stocks without a result go at the end.
+    list.sort(function (a, b) {
+      var x = a.f.gain, y = b.f.gain;
+      if (x !== null && y !== null && x !== y) return y - x;
+      if (x === null && y !== null) return 1;
+      if (x !== null && y === null) return -1;
+      return a.s.ticker.localeCompare(b.s.ticker);
+    });
+
+    var body = $("rows");
+    body.textContent = "";
+    var value = 0, gain = 0, cost = 0, unpriced = 0, noCost = 0;
+
+    list.forEach(function (item) {
+      var s = item.s, f = item.f;
+      if (f.value !== null) value += f.value;
+      if (f.gain !== null) { gain += f.gain; cost += f.cost; }
+      if (s.shares > 0 && s.current === 0) unpriced++;
+      if (s.shares > 0 && s.current > 0 && s.buy === 0) noCost++;
+
+      var tr = el("tr");
+      var first = el("td");
+      var name = el("button", "ticker", s.ticker);
+      name.type = "button";
+      name.setAttribute("aria-label", "Edit " + s.ticker);
+      if (NAMES[s.ticker]) name.title = NAMES[s.ticker];
+      first.appendChild(name);
+      first.appendChild(el("span", "second", s.shares.toLocaleString("en-US") + " sh"));
+      tr.appendChild(first);
+
+      var gainClass = f.gain === null ? "flat" : tone(f.gain);
+      tr.appendChild(cell(s.shares.toLocaleString("en-US"), "", undefined, "", true));
+      tr.appendChild(cell(money(s.buy), "", undefined, "", true));
+      tr.appendChild(cell(money(s.current), "", "buy " + money(s.buy)));
+      tr.appendChild(cell(f.value === null ? "\u2014" : money(f.value), ""));
+      tr.appendChild(cell(f.gain === null ? "\u2014" : signed(f.gain), gainClass, pctText(f.pct), gainClass));
+      tr.appendChild(cell(pctText(f.pct), gainClass, undefined, "", true));
+
+      tr.addEventListener("click", function () { openDialog(s); });
+      body.appendChild(tr);
+    });
+
+    $("table").hidden = list.length === 0;
+    $("empty").hidden = list.length !== 0;
+
+    var total = $("totalValue");
+    total.textContent = money(value);
+    total.appendChild(el("span", "cur", "MAD"));
+
+    $("totalGain").textContent = signed(gain) + " MAD";
+    $("totalGain").className = tone(gain);
+    $("totalPct").textContent = pctText(cost > 0 ? gain / cost * 100 : null);
+    $("totalPct").className = tone(gain);
+    $("totalCost").textContent = money(cost) + " MAD";
+
+    var notes = [];
+    if (unpriced) notes.push(unpriced + " holding(s) without a current price are left out of the totals.");
+    if (noCost) notes.push(noCost + " holding(s) without a buy price count in total value, not in gain / loss.");
+    $("note").textContent = notes.join(" ");
+    $("note").hidden = notes.length === 0;
+  }
+
+  /* ---------- add / edit / remove ---------- */
+
+  var editing = null;
+  var dialog = $("dialog");
+  var fields = ["ticker", "current", "shares", "buy"];
+
+  function setError(id, message) {
+    $(id + "Error").textContent = message;
+    $(id).setAttribute("aria-invalid", message ? "true" : "false");
+  }
+
+  function disarm() {
+    $("remove").classList.remove("armed");
+    $("remove").textContent = "Remove stock";
+  }
+
+  function openDialog(stock) {
+    editing = stock ? stock.ticker : null;
+    $("form").reset();
+    fields.forEach(function (id) { setError(id, ""); });
+    disarm();
+    $("dialogTitle").textContent = stock
+      ? stock.ticker + (NAMES[stock.ticker] ? " \u00b7 " + NAMES[stock.ticker] : "")
+      : "Add stock";
+    $("ticker").readOnly = !!stock;
+    $("currentField").hidden = !stock;
+    $("remove").hidden = !stock;
+    if (stock) {
+      $("ticker").value = stock.ticker;
+      $("current").value = stock.current ? stock.current.toFixed(2) : "";
+      $("shares").value = stock.shares || "";
+      $("buy").value = stock.buy ? stock.buy.toFixed(2) : "";
+    }
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    var target = $(stock ? "current" : "ticker");
+    target.focus();
+    target.select();
+  }
+
+  function closeDialog() {
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  function find(ticker) {
+    return stocks.filter(function (s) { return s.ticker === ticker; })[0];
+  }
+
+  $("form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var ticker = editing || $("ticker").value.trim().toUpperCase();
+    var shares = parseShares($("shares").value);
+    var buy = parsePrice($("buy").value);
+    var current = editing ? parsePrice($("current").value) : 0;
+    var existing = find(ticker);
+    var priceHelp = "Enter a price such as 105.50 or 105,50 (maximum 1,000,000).";
+
+    fields.forEach(function (id) { setError(id, ""); });
+
+    if (!/^[A-Z0-9.\-]{1,10}$/.test(ticker)) {
+      setError("ticker", "Use 1 to 10 letters or digits, for example IAM.");
+    } else if (!editing && existing && existing.shares > 0) {
+      setError("ticker", ticker + " is already listed. Tap it in the table to edit.");
+    }
+    if (shares === null) setError("shares", "Enter a whole number of shares (maximum 10,000,000).");
+    else if (!editing && shares === 0) setError("shares", "Enter at least 1 share.");
+    if (buy === null) setError("buy", priceHelp);
+    else if (!editing && buy === 0) setError("buy", "Enter the price you paid per share.");
+    if (current === null) setError("current", priceHelp);
+
+    var bad = fields.filter(function (id) { return $(id).getAttribute("aria-invalid") === "true"; })[0];
+    if (bad) { $(bad).focus(); return; }
+
+    if (editing && existing) {
+      existing.shares = shares;
+      existing.buy = buy;
+      existing.current = current;
+    } else if (existing) {
+      // Fill in a listed stock that has no shares yet, keeping any price already entered.
+      existing.shares = shares;
+      existing.buy = buy;
+      if (!existing.current) existing.current = buy;
+    } else {
+      // A new position starts at its buy price until the current price is updated.
+      stocks.push({ ticker: ticker, shares: shares, buy: buy, current: editing ? current : buy });
+    }
+    save();
+    render();
+    closeDialog();
+  });
+
+  $("remove").addEventListener("click", function () {
+    var button = $("remove");
+    if (!button.classList.contains("armed")) {
+      button.classList.add("armed");
+      button.textContent = "Tap again to remove " + editing;
+      return;
+    }
+    stocks = stocks.filter(function (s) { return s.ticker !== editing; });
+    save();
+    render();
+    closeDialog();
+  });
+
+  fields.forEach(function (id) {
+    $(id).addEventListener("input", function () { setError(id, ""); disarm(); });
+  });
+  $("addBtn").addEventListener("click", function () { openDialog(null); });
+  $("cancel").addEventListener("click", closeDialog);
+
+  // Keep several open tabs consistent.
+  window.addEventListener("storage", function (e) {
+    if (e.key === KEY) { stocks = load(); closeDialog(); render(); }
+  });
+
+  var stocks = load();
+  render();
+})();
+</script>
+</body>
+</html>
